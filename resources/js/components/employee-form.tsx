@@ -3,7 +3,9 @@ import { Form, Link } from '@inertiajs/react';
 import DatePicker from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import Field from '@/components/form-field';
+import { NativeSelect } from '@/components/ui/native-select';
+import type { Department, Position } from '@/types';
 
 interface Props {
     action: string;
@@ -14,7 +16,9 @@ interface Props {
     /** The earliest date a version may start on, `YYYY-MM-DD`. */
     minValidSince?: string;
     validSinceHint: string;
-    employee?: { name: string; position: string; salary: number };
+    positions: Position[];
+    departments: Department[];
+    employee?: { name: string; position_id: number; department_code: string | null; salary: number };
 }
 
 export default function EmployeeForm({
@@ -25,6 +29,8 @@ export default function EmployeeForm({
     validSince,
     minValidSince,
     validSinceHint,
+    positions,
+    departments,
     employee,
 }: Props) {
     return (
@@ -43,14 +49,47 @@ export default function EmployeeForm({
                     <Field id="name" label="Name" error={errors.name}>
                         <Input id="name" name="name" defaultValue={employee?.name} maxLength={255} required autoFocus />
                     </Field>
-                    <Field id="position" label="Position" error={errors.position}>
-                        <Input
-                            id="position"
-                            name="position"
-                            defaultValue={employee?.position}
-                            maxLength={255}
+                    <Field id="position_id" label="Position" error={errors.position_id}>
+                        <NativeSelect
+                            id="position_id"
+                            name="position_id"
+                            defaultValue={employee?.position_id ?? ''}
+                            aria-invalid={!!errors.position_id}
                             required
-                        />
+                        >
+                            <option value="" disabled>
+                                Choose a position
+                            </option>
+                            {positions.map((position) => (
+                                <option key={position.id} value={position.id}>
+                                    {position.name}
+                                </option>
+                            ))}
+                        </NativeSelect>
+                    </Field>
+                    <Field
+                        id="department_code"
+                        label="Department"
+                        error={errors.department_code}
+                        hint="The department must exist from the day this version starts."
+                    >
+                        <NativeSelect
+                            id="department_code"
+                            name="department_code"
+                            defaultValue={employee?.department_code ?? ''}
+                            aria-invalid={!!errors.department_code}
+                        >
+                            <option value="">No department</option>
+                            {departments.map((department) => (
+                                <option key={department.code} value={department.code}>
+                                    {department.name}
+                                </option>
+                            ))}
+                            {employee?.department_code &&
+                                !departments.some((department) => department.code === employee.department_code) && (
+                                    <option value={employee.department_code}>Department no longer in effect</option>
+                                )}
+                        </NativeSelect>
                     </Field>
                     <Field id="salary" label="Salary" error={errors.salary}>
                         <Input
@@ -74,31 +113,5 @@ export default function EmployeeForm({
                 </>
             )}
         </Form>
-    );
-}
-
-function Field({
-    id,
-    label,
-    error,
-    hint,
-    children,
-}: {
-    id: string;
-    label: string;
-    error?: string;
-    hint?: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="flex flex-col gap-2">
-            <Label htmlFor={id}>{label}</Label>
-            {children}
-            {error ? (
-                <span className="text-sm text-destructive">{error}</span>
-            ) : (
-                hint && <span className="text-sm text-muted-foreground">{hint}</span>
-            )}
-        </div>
     );
 }

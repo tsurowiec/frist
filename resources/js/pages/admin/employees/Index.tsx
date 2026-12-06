@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { History, Pencil, Plus } from 'lucide-react';
 
-import ArchiveEmployee from '@/components/archive-employee';
+import ArchiveVersion from '@/components/archive-version';
 import AsOfFilter from '@/components/as-of-filter';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -49,6 +49,7 @@ export default function Index({ employees, change, known, today }: Props) {
                         <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead>Position</TableHead>
+                            <TableHead>Department</TableHead>
                             <TableHead className="text-right">Salary</TableHead>
                             <TableHead className="w-32">In effect from</TableHead>
                             <TableHead className="w-28" />
@@ -58,7 +59,8 @@ export default function Index({ employees, change, known, today }: Props) {
                         {employees.data.map((employee) => (
                             <TableRow key={employee.id}>
                                 <TableCell className="font-medium">{employee.name}</TableCell>
-                                <TableCell>{employee.position}</TableCell>
+                                <TableCell>{employee.position?.name}</TableCell>
+                                <TableCell>{employee.department?.name ?? '—'}</TableCell>
                                 <TableCell className="text-right tabular-nums">
                                     {employee.salary.toLocaleString()}
                                 </TableCell>
@@ -78,7 +80,12 @@ export default function Index({ employees, change, known, today }: Props) {
                                                 <Pencil />
                                             </Link>
                                         </Button>
-                                        <ArchiveEmployee employee={employee} today={today} />
+                                        <ArchiveVersion
+                                            url={`/admin/employees/${employee.code}`}
+                                            name={employee.name}
+                                            description="Their history is kept. They stop appearing from the chosen date on."
+                                            today={today}
+                                        />
                                     </div>
                                 </TableCell>
                             </TableRow>

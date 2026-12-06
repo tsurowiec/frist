@@ -1,7 +1,7 @@
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::models::User;
+use crate::models::{Department, Position, User};
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
@@ -12,6 +12,12 @@ pub async fn database() -> laravel::Result<()> {
         email: "test@example.com",
     })
     .await?;
+
+    for name in ["Engineer", "Designer", "Accountant", "Manager"] {
+        create!(Position { name }).await?;
+    }
+
+    Department::factory().count(2).create().await?;
 
     Ok(())
 }

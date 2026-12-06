@@ -1,10 +1,10 @@
 use laravel::db::{self, Builder};
-use laravel::model::{Faker, Fill, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, Fill, IntoCreate, create, factory, model};
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 
-use crate::models::Bitemporal;
+use crate::models::{Bitemporal, Position};
 
 #[model]
 pub struct Employee {
@@ -15,9 +15,14 @@ pub struct Employee {
     #[default]
     pub archived: bool,
     pub name: String,
-    pub position: String,
+    pub position_id: u64,
+    /// The department's `code`: which of its versions applies depends on when you look.
+    pub department_code: Option<Uuid>,
     pub salary: i64,
     pub created_at: Timestamp,
+
+    #[belongs_to]
+    pub position: BelongsTo<Position>,
 }
 
 impl Employee {
@@ -76,9 +81,7 @@ impl EmployeeFactory {
             code: laravel::str::uuid7(),
             valid_since: laravel::time::today(),
             name: fake.name(),
-            position: fake
-                .pick(&["Engineer", "Designer", "Accountant", "Manager"])
-                .to_string(),
+            position: Position::factory(),
             salary: fake.number(30_000..=200_000),
         })
     }

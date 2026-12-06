@@ -16,8 +16,11 @@
 //! `created_at`. Writing a version stays with each model (`create!` with its own fields), since
 //! only it knows them; it must call [`Bitemporal::ensure_appends`] in the same transaction.
 
+use std::collections::HashMap;
+use std::hash::Hash;
+
 use laravel::db::sqlx::AssertSqlSafe;
-use laravel::db::{self, Builder, Condition, Selection, col};
+use laravel::db::{self, Builder, Condition, Decode, IntoExpr, Selection, col};
 use laravel::model::Model;
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
@@ -68,6 +71,52 @@ pub trait Bitemporal: Model {
         Self::as_of(change, known)
             .filter(col(format!("{}.code", Self::META.table)).eq(code))
             .first()
+    }
+
+    /// The versions of the given entities in effect on `change`, as known at `known`, by code.
+    ///
+    /// Entities with no version then are left out, so look each code up rather than assume it's there.
+    fn find_many_as_of(
+        codes: impl IntoIterator<Item = Uuid>,
+        change: Date,
+        known: Timestamp,
+    ) -> impl Future<Output = laravel::Result<HashMap<Uuid, Self>>> + Send {
+        let codes: Vec<Uuid> = codes.into_iter().collect();
+        let found = Self::as_of(change, known)
+            .filter(col(format!("{}.code", Self::META.table)).is_in(codes))
+            .get();
+
+        async move {
+            Ok(found
+                .await?
+                .into_iter()
+                .map(|version| (version.code(), version))
+                .collect())
+        }
+    }
+
+    /// How many entities in effect on `change`, as known at `known`, have each of `values` in
+    /// `column`, such as the headcount of each department by `department_code`.
+    ///
+    /// Values nobody has are left out, so read a missing one as zero.
+    fn count_as_of_by<V>(
+        column: &str,
+        values: impl IntoIterator<Item = V>,
+        change: Date,
+        known: Timestamp,
+    ) -> impl Future<Output = laravel::Result<HashMap<V, i64>>> + Send
+    where
+        V: IntoExpr + Decode + Eq + Hash + Send + 'static,
+    {
+        let values: Vec<V> = values.into_iter().collect();
+        let chosen = Self::as_of(change, known).filter(col(format!("{}.{column}", Self::META.table)).is_in(values));
+        let column = format!("chosen.{column}");
+        let counts = db::table(db::sub(chosen, "chosen"))
+            .select((col(&column), col("*").count().alias("count")))
+            .group_by([col(&column)])
+            .get::<(V, i64)>();
+
+        async move { Ok(counts.await?.into_iter().collect()) }
     }
 
     /// Every row of one entity, tombstones and corrections included, in the order they apply.

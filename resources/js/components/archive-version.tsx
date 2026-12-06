@@ -15,16 +15,23 @@ import {
 import DatePicker from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import type { Employee } from '@/types';
+interface Props {
+    /** The resource's URL; archiving sends a DELETE to it. */
+    url: string;
+    name: string;
+    description: string;
+    today: string;
+}
 
-export default function ArchiveEmployee({ employee, today }: { employee: Employee; today: string }) {
+/** Archives a bitemporal entity from a chosen date on, by recording a tombstone version. */
+export default function ArchiveVersion({ url, name, description, today }: Props) {
     const [open, setOpen] = useState(false);
     const [validSince, setValidSince] = useState(today);
     const [error, setError] = useState<string>();
     const [processing, setProcessing] = useState(false);
 
     const archive = () =>
-        router.delete(`/admin/employees/${employee.code}`, {
+        router.delete(url, {
             data: { valid_since: validSince },
             preserveScroll: true,
             onStart: () => setProcessing(true),
@@ -48,19 +55,12 @@ export default function ArchiveEmployee({ employee, today }: { employee: Employe
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <AlertDialogTitle>Archive {employee.name}?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        Their history is kept. They stop appearing from the chosen date on.
-                    </AlertDialogDescription>
+                    <AlertDialogTitle>Archive {name}?</AlertDialogTitle>
+                    <AlertDialogDescription>{description}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor={`archive-${employee.code}`}>Archived from</Label>
-                    <DatePicker
-                        id={`archive-${employee.code}`}
-                        value={validSince}
-                        onChange={setValidSince}
-                        invalid={!!error}
-                    />
+                    <Label htmlFor={`archive-${url}`}>Archived from</Label>
+                    <DatePicker id={`archive-${url}`} value={validSince} onChange={setValidSince} invalid={!!error} />
                     {error && <span className="text-sm text-destructive">{error}</span>}
                 </div>
                 <AlertDialogFooter>

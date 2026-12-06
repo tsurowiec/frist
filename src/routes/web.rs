@@ -3,7 +3,7 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 use laravel::routing::resource;
 
-use crate::http::handlers::admin::{employees, quotes};
+use crate::http::handlers::admin::{departments, employees, positions, quotes};
 use crate::http::handlers::{about, admin, session};
 
 pub fn routes(route: &mut Router) {
@@ -21,6 +21,9 @@ pub fn routes(route: &mut Router) {
         route.prefix("/admin").group(|route| {
             resource!(quotes);
             resource!(employees);
+            resource!(departments);
+            resource!(positions);
+            resource!(positions::activation).single();
         });
     });
 

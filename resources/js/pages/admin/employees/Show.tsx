@@ -44,7 +44,9 @@ export default function Show({ code, employee, history, change, known }: Props) 
                 {employee ? (
                     <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
                         <dt className="text-muted-foreground">Position</dt>
-                        <dd>{employee.position}</dd>
+                        <dd>{employee.position?.name}</dd>
+                        <dt className="text-muted-foreground">Department</dt>
+                        <dd>{employee.department?.name ?? '—'}</dd>
                         <dt className="text-muted-foreground">Salary</dt>
                         <dd className="tabular-nums">{employee.salary.toLocaleString()}</dd>
                         <dt className="text-muted-foreground">Since</dt>
@@ -63,6 +65,7 @@ export default function Show({ code, employee, history, change, known }: Props) 
                         <TableHead className="w-44">Recorded at</TableHead>
                         <TableHead>Name</TableHead>
                         <TableHead>Position</TableHead>
+                        <TableHead>Department</TableHead>
                         <TableHead className="text-right">Salary</TableHead>
                         <TableHead className="w-28" />
                     </TableRow>
@@ -77,7 +80,8 @@ export default function Show({ code, employee, history, change, known }: Props) 
                             <TableCell>{version.valid_since}</TableCell>
                             <TableCell>{formatDateTime(version.created_at)}</TableCell>
                             <TableCell>{version.name}</TableCell>
-                            <TableCell>{version.position}</TableCell>
+                            <TableCell>{version.position?.name}</TableCell>
+                            <TableCell>{version.department?.name ?? '—'}</TableCell>
                             <TableCell className="text-right tabular-nums">{version.salary.toLocaleString()}</TableCell>
                             <TableCell className="text-xs">
                                 {version.archived
