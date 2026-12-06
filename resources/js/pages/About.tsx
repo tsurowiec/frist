@@ -23,8 +23,8 @@ export default function About() {
                 </h1>
 
                 {quote && (
-                    <figure className="-mt-4 max-w-xl text-center">
-                        <blockquote className="text-lg text-balance text-stone-500 sm:text-xl dark:text-stone-400">
+                    <figure className="-mt-4 w-full max-w-screen-2xl text-center">
+                        <blockquote className="text-lg text-pretty text-stone-500 italic sm:text-xl dark:text-stone-400">
                             “{quote}”
                         </blockquote>
                     </figure>

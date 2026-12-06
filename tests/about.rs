@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use app::models::Quote;
 use laravel::testing::prelude::*;
-use laravel::time::{Timestamp, civil::date};
+use laravel::time::Timestamp;
 
 #[laravel::test]
 async fn the_landing_page_shows_the_about_page(app: Application) {
@@ -15,15 +15,16 @@ async fn the_landing_page_shows_the_about_page(app: Application) {
 }
 
 #[laravel::test]
-async fn the_landing_page_shows_the_quote_of_the_day(app: Application) -> laravel::Result<()> {
+async fn the_landing_page_shows_the_quote_of_the_hour(app: Application) -> laravel::Result<()> {
     Quote::factory().count(5).create().await?;
-    app.travel_to("2026-12-06T09:00:00Z".parse::<Timestamp>()?);
+    let nine = "2026-12-06T09:00:00Z".parse::<Timestamp>()?;
+    app.travel_to(nine);
 
-    let quote = Quote::of_the_day(date(2026, 12, 6)).await?.expect("a quote");
+    let quote = Quote::of_the_hour(nine).await?.expect("a quote");
 
     app.get("/").await.assert_inertia().equals("quote", quote.body.as_str());
 
-    app.travel(10.hours());
+    app.travel(59.minutes());
 
     app.get("/").await.assert_inertia().equals("quote", quote.body.as_str());
 
@@ -31,18 +32,18 @@ async fn the_landing_page_shows_the_quote_of_the_day(app: Application) -> larave
 }
 
 #[laravel::test]
-async fn the_quote_changes_from_day_to_day(_app: Application) -> laravel::Result<()> {
+async fn the_quote_changes_from_hour_to_hour(_app: Application) -> laravel::Result<()> {
     Quote::factory().count(5).create().await?;
 
-    let mut day = date(2026, 1, 1);
+    let mut hour = "2026-01-01T00:00:00Z".parse::<Timestamp>()?;
     let mut shown = HashSet::new();
 
-    for _ in 0..30 {
-        shown.insert(Quote::of_the_day(day).await?.expect("a quote").id);
-        day = day.tomorrow()?;
+    for _ in 0..24 {
+        shown.insert(Quote::of_the_hour(hour).await?.expect("a quote").id);
+        hour = hour.checked_add(1.hour())?;
     }
 
-    assert!(shown.len() > 1, "expected several quotes across a month, got {shown:?}");
+    assert!(shown.len() > 1, "expected several quotes across a day, got {shown:?}");
 
     Ok(())
 }

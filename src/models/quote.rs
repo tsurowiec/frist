@@ -1,5 +1,5 @@
 use laravel::model::{Faker, IntoCreate, create, factory, model};
-use laravel::time::{Timestamp, civil::Date};
+use laravel::time::Timestamp;
 
 #[model]
 pub struct Quote {
@@ -10,8 +10,8 @@ pub struct Quote {
 }
 
 impl Quote {
-    /// Picks the same quote for everyone on a given day, moving to another one the next day.
-    pub async fn of_the_day(date: Date) -> laravel::Result<Option<Quote>> {
+    /// Picks the same quote for everyone during a given hour, moving to another one the next hour.
+    pub async fn of_the_hour(at: Timestamp) -> laravel::Result<Option<Quote>> {
         let count = Quote::query().count().await?;
 
         if count == 0 {
@@ -20,13 +20,13 @@ impl Quote {
 
         Quote::query()
             .order_by(Quote::id.asc())
-            .offset(fnv1a(&date.to_string()) % count)
+            .offset(fnv1a(&at.as_second().div_euclid(3600).to_string()) % count)
             .first()
             .await
     }
 }
 
-// Std's hasher may change between Rust releases; this one keeps a day's pick stable across deploys...
+// Std's hasher may change between Rust releases; this one keeps an hour's pick stable across deploys...
 fn fnv1a(text: &str) -> u64 {
     text.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
         (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
