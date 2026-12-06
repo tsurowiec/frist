@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Globe, LayoutDashboard, LogOut, Quote, type LucideIcon } from 'lucide-react';
+import { Globe, LayoutDashboard, LogOut, Quote, Users, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import {
@@ -28,6 +28,7 @@ interface Props {
 const navigation: { label: string; href: string; icon: LucideIcon }[] = [
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { label: 'Quotes', href: '/admin/quotes', icon: Quote },
+    { label: 'Employees', href: '/admin/employees', icon: Users },
 ];
 
 export default function AdminLayout({ title, children }: Props) {

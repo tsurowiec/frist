@@ -25,3 +25,14 @@ export interface Paginator<T> {
     total: number;
     links: { url: string | null; label: string; active: boolean }[];
 }
+
+export interface Employee {
+    id: string;
+    code: string;
+    valid_since: string;
+    archived: boolean;
+    name: string;
+    position: string;
+    salary: number;
+    created_at: string;
+}
